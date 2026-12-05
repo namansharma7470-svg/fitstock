@@ -5,59 +5,73 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>FitStock</title>
 
-  <!-- iOS PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FitStock" />
   <meta name="theme-color" content="#000000" />
 
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a84ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='84' font-family='-apple-system,sans-serif' font-weight='bold' fill='white'%3EFS%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230a84ff'/%3E%3Cstop offset='100%25' stop-color='%235e5ce6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='82' font-family='-apple-system,sans-serif' font-weight='800' fill='white'%3EFS%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <header class="app-header">
-    <h1 id="page-title">Dashboard</h1>
-    <span id="today-date" class="header-sub"></span>
+    <div>
+      <h1 id="page-title">Dashboard</h1>
+      <div id="today-date" class="header-sub"></div>
+    </div>
+    <div id="header-actions"></div>
   </header>
 
   <main id="app-content">
-    <!-- DASHBOARD VIEW -->
+    <!-- ================= DASHBOARD ================= -->
     <section id="view-dashboard" class="view active">
-      <div class="card">
+      <div class="card hero-card">
         <div class="card-header">
-          <h2>Today's Macros</h2>
-          <button class="text-btn" data-nav="food">+ Log Meal</button>
+          <h2>Today's Nutrition</h2>
+          <button class="chip-btn" id="btn-open-goals">Edit Goals</button>
         </div>
-        <div class="macro-grid">
-          <div class="macro-box">
-            <span class="macro-val" id="dash-cal">0</span>
-            <span class="macro-lbl">kcal</span>
+        <div class="ring-layout">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" class="progress-ring">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fill" id="dash-cal-ring" cx="60" cy="60" r="50" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-val" id="dash-cal">0</div>
+              <div class="ring-sub" id="dash-cal-goal">/ 2500 kcal</div>
+            </div>
           </div>
-          <div class="macro-box">
-            <span class="macro-val accent-blue" id="dash-pro">0g</span>
-            <span class="macro-lbl">Protein</span>
+          <div class="macro-bars">
+            <div class="mbar-row">
+              <div class="mbar-head"><span>Protein</span><span id="dash-pro-txt">0 / 160g</span></div>
+              <div class="bar-track"><div class="bar-fill blue" id="dash-pro-bar"></div></div>
+            </div>
+            <div class="mbar-row">
+              <div class="mbar-head"><span>Carbs</span><span id="dash-carb-txt">0 / 280g</span></div>
+              <div class="bar-track"><div class="bar-fill green" id="dash-carb-bar"></div></div>
+            </div>
+            <div class="mbar-row">
+              <div class="mbar-head"><span>Fats</span><span id="dash-fat-txt">0 / 70g</span></div>
+              <div class="bar-track"><div class="bar-fill orange" id="dash-fat-bar"></div></div>
+            </div>
           </div>
-          <div class="macro-box">
-            <span class="macro-val accent-green" id="dash-carb">0g</span>
-            <span class="macro-lbl">Carbs</span>
-          </div>
-          <div class="macro-box">
-            <span class="macro-val accent-orange" id="dash-fat">0g</span>
-            <span class="macro-lbl">Fats</span>
-          </div>
+        </div>
+        <div class="quick-actions-row">
+          <button class="btn primary full" id="dash-quick-meal">+ Log Food</button>
+          <button class="btn secondary full" id="dash-quick-workout">Start Workout</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <h2>Grocery Status</h2>
+          <h2>Grocery Stock</h2>
           <button class="text-btn" id="dash-go-shopping">Shopping List &rarr;</button>
         </div>
         <div class="stat-row">
           <div>
             <div class="big-stat" id="dash-low-count">0</div>
-            <div class="muted">Items below weekly target</div>
+            <div class="muted small">Items below weekly target</div>
           </div>
           <div class="pill" id="dash-stock-badge">All Stocked</div>
         </div>
@@ -66,14 +80,16 @@
       <div class="card">
         <div class="card-header">
           <h2>Latest Workout</h2>
-          <button class="text-btn" data-nav="workouts">+ Log</button>
+          <button class="text-btn" data-nav="workouts">History &rarr;</button>
         </div>
-        <div id="dash-latest-workout" class="muted">No workouts logged yet.</div>
+        <div id="dash-latest-workout" class="muted small">No workouts logged yet.</div>
       </div>
 
       <div class="card">
-        <h2>Data Backup</h2>
-        <p class="muted small">Saved offline in localStorage. Export periodically to prevent iOS cache wipes.</p>
+        <div class="card-header">
+          <h2>Backup &amp; Sync</h2>
+          <span class="muted small">Offline Local</span>
+        </div>
         <div class="btn-row">
           <button class="btn secondary" id="btn-export">Export JSON</button>
           <label class="btn secondary file-btn">
@@ -84,132 +100,311 @@
       </div>
     </section>
 
-    <!-- GROCERIES VIEW -->
+    <!-- ================= GROCERIES ================= -->
     <section id="view-groceries" class="view">
       <div class="segmented-control">
         <button class="seg-btn active" data-grocery-tab="all">All Stock</button>
         <button class="seg-btn" data-grocery-tab="shopping">
-          Shopping List (<span id="shopping-count">0</span>)
+          Shopping (<span id="shopping-count">0</span>)
         </button>
       </div>
 
-      <div class="card">
+      <div id="shopping-banner" class="card compact-row hidden">
+        <span class="small muted">Restock everything on list</span>
+        <button class="btn success small-btn" id="btn-refill-all">Refill All</button>
+      </div>
+
+      <div id="grocery-list" class="list-container"></div>
+
+      <div class="card" style="margin-top: 16px;">
         <div class="card-header">
           <h2>Daily Restock Reminder</h2>
           <span id="notif-status" class="muted small">Off</span>
         </div>
         <div class="reminder-row">
           <input type="time" id="reminder-time" value="18:00" />
-          <button class="btn primary small-btn" id="btn-enable-notif">Save &amp; Enable</button>
+          <button class="btn primary small-btn" id="btn-enable-notif">Save</button>
           <button class="btn secondary small-btn" id="btn-test-notif">Test</button>
         </div>
       </div>
-
-      <div class="card">
-        <h2>Add Grocery Item</h2>
-        <form id="form-grocery" class="stack-form">
-          <div class="form-row">
-            <input type="text" id="g-name" placeholder="Item name (e.g. Eggs)" required />
-            <select id="g-category">
-              <option value="Protein">Protein</option>
-              <option value="Produce">Produce</option>
-              <option value="Dairy">Dairy</option>
-              <option value="Carbs">Carbs</option>
-              <option value="Pantry">Pantry</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
-          <div class="form-row three-col">
-            <input type="number" id="g-current" step="0.5" min="0" placeholder="Current" required />
-            <input type="number" id="g-target" step="0.5" min="0.5" placeholder="Target" required />
-            <input type="text" id="g-unit" placeholder="Unit (pcs, kg)" required />
-          </div>
-          <button type="submit" class="btn primary">Add Item</button>
-        </form>
-      </div>
-
-      <div id="grocery-list" class="list-container"></div>
     </section>
 
-    <!-- FOOD & MACROS VIEW -->
+    <!-- ================= FOOD & MACROS ================= -->
     <section id="view-food" class="view">
-      <div class="card">
-        <h2>Log Meal</h2>
-        <form id="form-food" class="stack-form">
-          <div class="form-row">
-            <select id="f-type">
-              <option value="Breakfast">Breakfast</option>
-              <option value="Lunch">Lunch</option>
-              <option value="Dinner">Dinner</option>
-              <option value="Snack">Snack</option>
-            </select>
-            <input type="text" id="f-name" placeholder="Meal description" required />
-          </div>
-          <div class="form-row four-col">
-            <input type="number" id="f-cal" min="0" placeholder="kcal" required />
-            <input type="number" id="f-pro" min="0" placeholder="Pro (g)" required />
-            <input type="number" id="f-carb" min="0" placeholder="Carb (g)" required />
-            <input type="number" id="f-fat" min="0" placeholder="Fat (g)" required />
-          </div>
-          <div class="form-row">
-            <select id="f-grocery-link">
-              <option value="">Link grocery item (optional)</option>
-            </select>
-            <input type="number" id="f-deduct-qty" step="0.5" min="0" value="1" placeholder="Deduct qty" />
-          </div>
-          <button type="submit" class="btn primary">Log Meal</button>
-        </form>
+      <div class="date-strip">
+        <button class="icon-btn" id="btn-prev-day" aria-label="Previous day">&lsaquo;</button>
+        <div id="food-date-label" class="date-label">Today</div>
+        <button class="icon-btn" id="btn-next-day" aria-label="Next day">&rsaquo;</button>
       </div>
 
-      <h3 class="section-label">Today's Meals</h3>
-      <div id="food-list" class="list-container"></div>
-    </section>
-
-    <!-- WORKOUTS VIEW -->
-    <section id="view-workouts" class="view">
-      <div class="card">
-        <h2>New Workout Session</h2>
-        <div class="stack-form">
-          <input type="text" id="w-title" placeholder="Session name (e.g. Push Day)" />
-          <div class="exercise-builder">
-            <input type="text" id="ex-name" placeholder="Exercise (e.g. Bench Press)" />
-            <div class="form-row three-col">
-              <input type="number" id="ex-sets" min="1" placeholder="Sets" />
-              <input type="number" id="ex-reps" min="1" placeholder="Reps" />
-              <input type="number" id="ex-weight" step="0.5" min="0" placeholder="kg" />
-            </div>
-            <button type="button" class="btn secondary" id="btn-add-exercise">+ Add Exercise</button>
-          </div>
-          <ul id="draft-exercises" class="draft-list"></ul>
-          <button type="button" class="btn primary" id="btn-save-workout">Save Workout</button>
+      <div class="card compact-macros">
+        <div class="cm-item">
+          <span class="cm-val" id="food-sum-cal">0</span>
+          <span class="cm-lbl">kcal</span>
+        </div>
+        <div class="cm-item">
+          <span class="cm-val accent-blue" id="food-sum-pro">0g</span>
+          <span class="cm-lbl">Protein</span>
+        </div>
+        <div class="cm-item">
+          <span class="cm-val accent-green" id="food-sum-carb">0g</span>
+          <span class="cm-lbl">Carbs</span>
+        </div>
+        <div class="cm-item">
+          <span class="cm-val accent-orange" id="food-sum-fat">0g</span>
+          <span class="cm-lbl">Fats</span>
         </div>
       </div>
 
-      <h3 class="section-label">Workout History</h3>
+      <div id="meal-sections" class="list-container"></div>
+    </section>
+
+    <!-- ================= WORKOUTS ================= -->
+    <section id="view-workouts" class="view">
+      <button class="btn primary full big-cta" id="btn-start-empty-workout">
+        + Start Empty Workout
+      </button>
+
+      <div class="section-header">
+        <h3 class="section-label">My Routines</h3>
+        <button class="text-btn" id="btn-new-routine">+ New Routine</button>
+      </div>
+      <div id="routines-list" class="routines-grid"></div>
+
+      <h3 class="section-label">Recent History</h3>
       <div id="workout-list" class="list-container"></div>
     </section>
   </main>
 
-  <!-- iOS Bottom Tab Bar -->
+  <!-- ================= BOTTOM TAB BAR ================= -->
   <nav class="tab-bar">
     <button class="tab-btn active" data-tab="dashboard">
-      <span class="tab-icon">◉</span>
+      <svg class="tab-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>
       <span>Home</span>
     </button>
     <button class="tab-btn" data-tab="groceries">
-      <span class="tab-icon">🛒</span>
+      <svg class="tab-svg" viewBox="0 0 24 24"><path d="M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
       <span>Groceries</span>
     </button>
     <button class="tab-btn" data-tab="food">
-      <span class="tab-icon">🍽</span>
+      <svg class="tab-svg" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9V3zm2 0v7h7a7 7 0 0 0-7-7z"/></svg>
       <span>Macros</span>
     </button>
     <button class="tab-btn" data-tab="workouts">
-      <span class="tab-icon">🏋️</span>
+      <svg class="tab-svg" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>
       <span>Workouts</span>
     </button>
   </nav>
 
+  <!-- ================= MODAL: MACRO GOALS ================= -->
+  <div id="modal-goals" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Daily Macro Targets</h2>
+        <button class="icon-btn" data-close="modal-goals">&times;</button>
+      </div>
+      <form id="form-goals" class="stack-form">
+        <div class="form-row">
+          <div class="field"><label>Calories (kcal)</label><input type="number" id="goal-cal" required /></div>
+          <div class="field"><label>Protein (g)</label><input type="number" id="goal-pro" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Carbs (g)</label><input type="number" id="goal-carb" required /></div>
+          <div class="field"><label>Fats (g)</label><input type="number" id="goal-fat" required /></div>
+        </div>
+        <button type="submit" class="btn primary full">Save Targets</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT GROCERY ================= -->
+  <div id="modal-grocery" class="sheet-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="grocery-modal-title">Add Grocery Item</h2>
+        <button class="icon-btn" data-close="modal-grocery">&times;</button>
+      </div>
+      <form id="form-grocery" class="stack-form">
+        <input type="hidden" id="g-id" />
+        <div class="field">
+          <label>Item Name</label>
+          <input type="text" id="g-name" placeholder="e.g. Eggs, Chicken Breast" required />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Category</label>
+            <select id="g-category">
+              <option value="Protein">Protein</option>
+              <option value="Carbs">Carbs</option>
+              <option value="Produce">Produce</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Pantry">Pantry</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Unit</label>
+            <input type="text" id="g-unit" placeholder="pcs, kg, L" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Current Stock</label>
+            <input type="number" id="g-current" step="0.5" min="0" required />
+          </div>
+          <div class="field">
+            <label>Weekly Target</label>
+            <input type="number" id="g-target" step="0.5" min="0.5" required />
+          </div>
+        </div>
+        <button type="submit" class="btn primary full">Save Item</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: FOOD LOGGER & LIBRARY ================= -->
+  <div id="modal-food" class="sheet-backdrop hidden">
+    <div class="sheet tall-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Log Food</h2>
+        <button class="icon-btn" data-close="modal-food">&times;</button>
+      </div>
+
+      <div class="form-row" style="margin-bottom: 10px;">
+        <select id="f-meal-slot">
+          <option value="Breakfast">Breakfast</option>
+          <option value="Lunch">Lunch</option>
+          <option value="Dinner">Dinner</option>
+          <option value="Snack">Snack</option>
+        </select>
+        <select id="f-grocery-link">
+          <option value="">No grocery link</option>
+        </select>
+      </div>
+
+      <div class="segmented-control three-seg">
+        <button class="seg-btn active" data-food-mode="library">Library</button>
+        <button class="seg-btn" data-food-mode="saved">Saved Meals</button>
+        <button class="seg-btn" data-food-mode="custom">Custom</button>
+      </div>
+
+      <!-- TAB 1: FOOD LIBRARY -->
+      <div id="food-mode-library" class="food-mode-pane">
+        <input type="search" id="food-search" placeholder="Search 40+ foods (e.g. chicken, oats, whey)..." />
+        <div class="pill-scroll" id="food-cat-pills"></div>
+        <div id="food-library-list" class="scroll-list"></div>
+
+        <!-- Selected food portion scaler -->
+        <div id="food-scaler" class="scaler-box hidden">
+          <div class="card-header" style="margin-bottom:8px;">
+            <strong id="scaler-name">Food</strong>
+            <button class="text-btn" id="scaler-cancel">Change</button>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label id="scaler-qty-label">Amount (g)</label>
+              <input type="number" id="scaler-qty" step="1" min="0.1" value="100" />
+            </div>
+            <div class="field">
+              <label>Deduct Grocery Qty</label>
+              <input type="number" id="scaler-deduct" step="0.5" min="0" value="1" />
+            </div>
+          </div>
+          <div class="scaler-preview" id="scaler-preview"></div>
+          <div class="btn-row">
+            <button class="btn primary" id="btn-log-scaled">Log Food</button>
+            <button class="btn secondary" id="btn-save-template-from-scaled">Save as Meal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SAVED MEAL TEMPLATES -->
+      <div id="food-mode-saved" class="food-mode-pane hidden">
+        <div id="saved-meals-list" class="scroll-list"></div>
+      </div>
+
+      <!-- TAB 3: CUSTOM ENTRY -->
+      <div id="food-mode-custom" class="food-mode-pane hidden">
+        <form id="form-custom-food" class="stack-form">
+          <div class="field">
+            <label>Food / Meal Name</label>
+            <input type="text" id="cf-name" placeholder="e.g. Pre-workout Oats &amp; Whey" required />
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Calories</label><input type="number" id="cf-cal" min="0" required /></div>
+            <div class="field"><label>Protein (g)</label><input type="number" id="cf-pro" min="0" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Carbs (g)</label><input type="number" id="cf-carb" min="0" required /></div>
+            <div class="field"><label>Fats (g)</label><input type="number" id="cf-fat" min="0" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Deduct Grocery Qty</label><input type="number" id="cf-deduct" step="0.5" min="0" value="1" /></div>
+            <div class="field">
+              <label>Save for Reuse</label>
+              <select id="cf-save-type">
+                <option value="none">Log once only</option>
+                <option value="meal">Save to Saved Meals</option>
+                <option value="library">Add to Food Library</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn primary full">Log Custom Meal</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FULLSCREEN SHEET: ACTIVE WORKOUT ================= -->
+  <div id="modal-workout" class="fullscreen-sheet hidden">
+    <div class="fs-header">
+      <button class="text-btn danger-txt" id="btn-cancel-workout">Cancel</button>
+      <div class="fs-title-wrap">
+        <div id="aw-timer" class="aw-timer">00:00</div>
+      </div>
+      <button class="btn primary small-btn" id="btn-finish-workout">Finish</button>
+    </div>
+
+    <div class="rest-bar">
+      <span class="small muted">Rest: <strong id="rest-display" style="color:#fff">Off</strong></span>
+      <div class="rest-btns">
+        <button class="chip-btn" data-rest="60">60s</button>
+        <button class="chip-btn" data-rest="90">90s</button>
+        <button class="chip-btn" data-rest="120">2m</button>
+        <button class="chip-btn" data-rest="0">Stop</button>
+      </div>
+    </div>
+
+    <div class="fs-body">
+      <input type="text" id="aw-title" class="workout-title-input" placeholder="Workout Name (e.g. Push Day)" />
+      <div id="aw-exercises" class="list-container"></div>
+      <button class="btn secondary full" id="btn-open-ex-picker" style="margin-top:12px;">+ Add Exercise</button>
+      <label class="checkbox-row">
+        <input type="checkbox" id="aw-save-routine" />
+        <span>Also save this workout as a reusable Routine</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: EXERCISE PICKER ================= -->
+  <div id="modal-ex-picker" class="sheet-backdrop hidden" style="z-index: 60;">
+    <div class="sheet tall-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2>Add Exercise</h2>
+        <button class="icon-btn" data-close="modal-ex-picker">&times;</button>
+      </div>
+      <input type="search" id="ex-search" placeholder="Search exercises or type custom name..." />
+      <div class="pill-scroll" id="ex-muscle-pills"></div>
+      <div id="ex-library-list" class="scroll-list"></div>
+      <button class="btn secondary full" id="btn-add-custom-ex" style="margin-top:8px;">+ Add Custom Exercise</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
   <script src="./app.js"></script>
 </body>
 </html>
