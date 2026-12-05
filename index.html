@@ -34,6 +34,12 @@
         <div class="ring-layout">
           <div class="ring-wrap">
             <svg viewBox="0 0 120 120" class="progress-ring">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0a84ff" />
+                  <stop offset="100%" stop-color="#5e5ce6" />
+                </linearGradient>
+              </defs>
               <circle class="ring-bg" cx="60" cy="60" r="50" />
               <circle class="ring-fill" id="dash-cal-ring" cx="60" cy="60" r="50" />
             </svg>
@@ -75,6 +81,7 @@
           </div>
           <div class="pill" id="dash-stock-badge">All Stocked</div>
         </div>
+        <div id="dash-low-preview" class="low-preview"></div>
       </div>
 
       <div class="card">
@@ -87,9 +94,10 @@
 
       <div class="card">
         <div class="card-header">
-          <h2>Backup &amp; Sync</h2>
-          <span class="muted small">Offline Local</span>
+          <h2>Offline Storage &amp; Backup</h2>
+          <span id="storage-badge" class="pill" style="font-size:11px;padding:4px 9px;">Saved Safely</span>
         </div>
+        <p class="muted small" style="margin:0 0 12px;">Auto-saved to both IndexedDB &amp; localStorage on your iPhone. Refreshing will not erase your data.</p>
         <div class="btn-row">
           <button class="btn secondary" id="btn-export">Export JSON</button>
           <label class="btn secondary file-btn">
@@ -108,6 +116,8 @@
           Shopping (<span id="shopping-count">0</span>)
         </button>
       </div>
+
+      <div class="pill-scroll" id="grocery-cat-pills" style="padding-top:0;margin-bottom:8px;"></div>
 
       <div id="shopping-banner" class="card compact-row hidden">
         <span class="small muted">Restock everything on list</span>
@@ -218,49 +228,77 @@
     </div>
   </div>
 
-  <!-- ================= MODAL: ADD / EDIT GROCERY ================= -->
+  <!-- ================= MODAL: ADD / EDIT GROCERY (WITH LIBRARY) ================= -->
   <div id="modal-grocery" class="sheet-backdrop hidden">
-    <div class="sheet">
+    <div class="sheet tall-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <h2 id="grocery-modal-title">Add Grocery Item</h2>
         <button class="icon-btn" data-close="modal-grocery">&times;</button>
       </div>
-      <form id="form-grocery" class="stack-form">
-        <input type="hidden" id="g-id" />
-        <div class="field">
-          <label>Item Name</label>
-          <input type="text" id="g-name" placeholder="e.g. Eggs, Chicken Breast" required />
-        </div>
-        <div class="form-row">
+
+      <div id="grocery-mode-tabs" class="segmented-control">
+        <button class="seg-btn active" data-gmode="library">From Library (40+)</button>
+        <button class="seg-btn" data-gmode="custom">Custom / Edit</button>
+      </div>
+
+      <!-- Grocery Library Picker -->
+      <div id="gmode-library" class="food-mode-pane">
+        <input type="search" id="glib-search" placeholder="Search groceries with macros (e.g. eggs, oats)..." />
+        <div class="pill-scroll" id="glib-cat-pills"></div>
+        <div id="glib-list" class="scroll-list"></div>
+      </div>
+
+      <!-- Custom / Edit Grocery Form -->
+      <div id="gmode-custom" class="food-mode-pane hidden" style="overflow-y:auto;">
+        <form id="form-grocery" class="stack-form">
+          <input type="hidden" id="g-id" />
+          <input type="hidden" id="g-food-id" />
           <div class="field">
-            <label>Category</label>
-            <select id="g-category">
-              <option value="Protein">Protein</option>
-              <option value="Carbs">Carbs</option>
-              <option value="Produce">Produce</option>
-              <option value="Dairy">Dairy</option>
-              <option value="Pantry">Pantry</option>
-              <option value="Other">Other</option>
-            </select>
+            <label>Item Name</label>
+            <input type="text" id="g-name" placeholder="e.g. Chicken Breast, Eggs" required />
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Category</label>
+              <select id="g-category">
+                <option value="Protein">Protein</option>
+                <option value="Carbs">Carbs</option>
+                <option value="Produce">Produce</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Fats">Fats</option>
+                <option value="Snacks">Snacks</option>
+                <option value="Drinks">Drinks</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Unit</label>
+              <input type="text" id="g-unit" placeholder="pcs, kg, L" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Current Stock</label>
+              <input type="number" id="g-current" step="0.5" min="0" required />
+            </div>
+            <div class="field">
+              <label>Weekly Target</label>
+              <input type="number" id="g-target" step="0.5" min="0.5" required />
+            </div>
           </div>
           <div class="field">
-            <label>Unit</label>
-            <input type="text" id="g-unit" placeholder="pcs, kg, L" required />
+            <label>Nutrition Info (Optional — per 100g or 1 unit)</label>
+            <div class="form-row" style="grid-template-columns:repeat(4,1fr);gap:6px;">
+              <input type="number" id="g-cal" min="0" placeholder="kcal" />
+              <input type="number" id="g-pro" min="0" step="0.1" placeholder="P (g)" />
+              <input type="number" id="g-carb" min="0" step="0.1" placeholder="C (g)" />
+              <input type="number" id="g-fat" min="0" step="0.1" placeholder="F (g)" />
+            </div>
           </div>
-        </div>
-        <div class="form-row">
-          <div class="field">
-            <label>Current Stock</label>
-            <input type="number" id="g-current" step="0.5" min="0" required />
-          </div>
-          <div class="field">
-            <label>Weekly Target</label>
-            <input type="number" id="g-target" step="0.5" min="0.5" required />
-          </div>
-        </div>
-        <button type="submit" class="btn primary full">Save Item</button>
-      </form>
+          <button type="submit" class="btn primary full">Save Grocery Item</button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -291,13 +329,11 @@
         <button class="seg-btn" data-food-mode="custom">Custom</button>
       </div>
 
-      <!-- TAB 1: FOOD LIBRARY -->
       <div id="food-mode-library" class="food-mode-pane">
         <input type="search" id="food-search" placeholder="Search 40+ foods (e.g. chicken, oats, whey)..." />
         <div class="pill-scroll" id="food-cat-pills"></div>
         <div id="food-library-list" class="scroll-list"></div>
 
-        <!-- Selected food portion scaler -->
         <div id="food-scaler" class="scaler-box hidden">
           <div class="card-header" style="margin-bottom:8px;">
             <strong id="scaler-name">Food</strong>
@@ -321,13 +357,11 @@
         </div>
       </div>
 
-      <!-- TAB 2: SAVED MEAL TEMPLATES -->
       <div id="food-mode-saved" class="food-mode-pane hidden">
         <div id="saved-meals-list" class="scroll-list"></div>
       </div>
 
-      <!-- TAB 3: CUSTOM ENTRY -->
-      <div id="food-mode-custom" class="food-mode-pane hidden">
+      <div id="food-mode-custom" class="food-mode-pane hidden" style="overflow-y:auto;">
         <form id="form-custom-food" class="stack-form">
           <div class="field">
             <label>Food / Meal Name</label>
@@ -335,11 +369,11 @@
           </div>
           <div class="form-row">
             <div class="field"><label>Calories</label><input type="number" id="cf-cal" min="0" required /></div>
-            <div class="field"><label>Protein (g)</label><input type="number" id="cf-pro" min="0" required /></div>
+            <div class="field"><label>Protein (g)</label><input type="number" id="cf-pro" min="0" step="0.1" required /></div>
           </div>
           <div class="form-row">
-            <div class="field"><label>Carbs (g)</label><input type="number" id="cf-carb" min="0" required /></div>
-            <div class="field"><label>Fats (g)</label><input type="number" id="cf-fat" min="0" required /></div>
+            <div class="field"><label>Carbs (g)</label><input type="number" id="cf-carb" min="0" step="0.1" required /></div>
+            <div class="field"><label>Fats (g)</label><input type="number" id="cf-fat" min="0" step="0.1" required /></div>
           </div>
           <div class="form-row">
             <div class="field"><label>Deduct Grocery Qty</label><input type="number" id="cf-deduct" step="0.5" min="0" value="1" /></div>
