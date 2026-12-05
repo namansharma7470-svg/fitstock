@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>FitStock</title>
+
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FitStock" />
+  <meta name="theme-color" content="#000000" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230a84ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='84' font-family='-apple-system,sans-serif' font-weight='bold' fill='white'%3EFS%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1 id="page-title">Dashboard</h1>
+    <span id="today-date" class="header-sub"></span>
+  </header>
+
+  <main id="app-content">
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Today's Macros</h2>
+          <button class="text-btn" data-nav="food">+ Log Meal</button>
+        </div>
+        <div class="macro-grid">
+          <div class="macro-box">
+            <span class="macro-val" id="dash-cal">0</span>
+            <span class="macro-lbl">kcal</span>
+          </div>
+          <div class="macro-box">
+            <span class="macro-val accent-blue" id="dash-pro">0g</span>
+            <span class="macro-lbl">Protein</span>
+          </div>
+          <div class="macro-box">
+            <span class="macro-val accent-green" id="dash-carb">0g</span>
+            <span class="macro-lbl">Carbs</span>
+          </div>
+          <div class="macro-box">
+            <span class="macro-val accent-orange" id="dash-fat">0g</span>
+            <span class="macro-lbl">Fats</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Grocery Status</h2>
+          <button class="text-btn" id="dash-go-shopping">Shopping List &rarr;</button>
+        </div>
+        <div class="stat-row">
+          <div>
+            <div class="big-stat" id="dash-low-count">0</div>
+            <div class="muted">Items below weekly target</div>
+          </div>
+          <div class="pill" id="dash-stock-badge">All Stocked</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Latest Workout</h2>
+          <button class="text-btn" data-nav="workouts">+ Log</button>
+        </div>
+        <div id="dash-latest-workout" class="muted">No workouts logged yet.</div>
+      </div>
+
+      <div class="card">
+        <h2>Data Backup</h2>
+        <p class="muted small">Saved offline in localStorage. Export periodically to prevent iOS cache wipes.</p>
+        <div class="btn-row">
+          <button class="btn secondary" id="btn-export">Export JSON</button>
+          <label class="btn secondary file-btn">
+            Import JSON
+            <input type="file" id="input-import" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROCERIES VIEW -->
+    <section id="view-groceries" class="view">
+      <div class="segmented-control">
+        <button class="seg-btn active" data-grocery-tab="all">All Stock</button>
+        <button class="seg-btn" data-grocery-tab="shopping">
+          Shopping List (<span id="shopping-count">0</span>)
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Daily Restock Reminder</h2>
+          <span id="notif-status" class="muted small">Off</span>
+        </div>
+        <div class="reminder-row">
+          <input type="time" id="reminder-time" value="18:00" />
+          <button class="btn primary small-btn" id="btn-enable-notif">Save &amp; Enable</button>
+          <button class="btn secondary small-btn" id="btn-test-notif">Test</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Add Grocery Item</h2>
+        <form id="form-grocery" class="stack-form">
+          <div class="form-row">
+            <input type="text" id="g-name" placeholder="Item name (e.g. Eggs)" required />
+            <select id="g-category">
+              <option value="Protein">Protein</option>
+              <option value="Produce">Produce</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Carbs">Carbs</option>
+              <option value="Pantry">Pantry</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-row three-col">
+            <input type="number" id="g-current" step="0.5" min="0" placeholder="Current" required />
+            <input type="number" id="g-target" step="0.5" min="0.5" placeholder="Target" required />
+            <input type="text" id="g-unit" placeholder="Unit (pcs, kg)" required />
+          </div>
+          <button type="submit" class="btn primary">Add Item</button>
+        </form>
+      </div>
+
+      <div id="grocery-list" class="list-container"></div>
+    </section>
+
+    <!-- FOOD & MACROS VIEW -->
+    <section id="view-food" class="view">
+      <div class="card">
+        <h2>Log Meal</h2>
+        <form id="form-food" class="stack-form">
+          <div class="form-row">
+            <select id="f-type">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snack">Snack</option>
+            </select>
+            <input type="text" id="f-name" placeholder="Meal description" required />
+          </div>
+          <div class="form-row four-col">
+            <input type="number" id="f-cal" min="0" placeholder="kcal" required />
+            <input type="number" id="f-pro" min="0" placeholder="Pro (g)" required />
+            <input type="number" id="f-carb" min="0" placeholder="Carb (g)" required />
+            <input type="number" id="f-fat" min="0" placeholder="Fat (g)" required />
+          </div>
+          <div class="form-row">
+            <select id="f-grocery-link">
+              <option value="">Link grocery item (optional)</option>
+            </select>
+            <input type="number" id="f-deduct-qty" step="0.5" min="0" value="1" placeholder="Deduct qty" />
+          </div>
+          <button type="submit" class="btn primary">Log Meal</button>
+        </form>
+      </div>
+
+      <h3 class="section-label">Today's Meals</h3>
+      <div id="food-list" class="list-container"></div>
+    </section>
+
+    <!-- WORKOUTS VIEW -->
+    <section id="view-workouts" class="view">
+      <div class="card">
+        <h2>New Workout Session</h2>
+        <div class="stack-form">
+          <input type="text" id="w-title" placeholder="Session name (e.g. Push Day)" />
+          <div class="exercise-builder">
+            <input type="text" id="ex-name" placeholder="Exercise (e.g. Bench Press)" />
+            <div class="form-row three-col">
+              <input type="number" id="ex-sets" min="1" placeholder="Sets" />
+              <input type="number" id="ex-reps" min="1" placeholder="Reps" />
+              <input type="number" id="ex-weight" step="0.5" min="0" placeholder="kg" />
+            </div>
+            <button type="button" class="btn secondary" id="btn-add-exercise">+ Add Exercise</button>
+          </div>
+          <ul id="draft-exercises" class="draft-list"></ul>
+          <button type="button" class="btn primary" id="btn-save-workout">Save Workout</button>
+        </div>
+      </div>
+
+      <h3 class="section-label">Workout History</h3>
+      <div id="workout-list" class="list-container"></div>
+    </section>
+  </main>
+
+  <!-- iOS Bottom Tab Bar -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="dashboard">
+      <span class="tab-icon">◉</span>
+      <span>Home</span>
+    </button>
+    <button class="tab-btn" data-tab="groceries">
+      <span class="tab-icon">🛒</span>
+      <span>Groceries</span>
+    </button>
+    <button class="tab-btn" data-tab="food">
+      <span class="tab-icon">🍽</span>
+      <span>Macros</span>
+    </button>
+    <button class="tab-btn" data-tab="workouts">
+      <span class="tab-icon">🏋️</span>
+      <span>Workouts</span>
+    </button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
